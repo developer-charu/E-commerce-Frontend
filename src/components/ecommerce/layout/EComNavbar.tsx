@@ -1,33 +1,45 @@
 import React from "react";
 import { Link, useLocation } from "react-router";
-import { Dropdown } from "antd";
+import { Dropdown, Skeleton } from "antd";
 import type { MenuProps } from "antd";
-import { AiOutlineDown } from "react-icons/ai";
 import { useRole } from "../../../hooks/useRole.ts";
 import { getAuthorizedNavItems } from "../../../config/ecommerceNavigation.ts";
-import { MOCK_CATEGORIES } from "../../../mock/ecommerceMockData.ts";
+import { useGetCategory } from "../../../queries/category/useGetCategory.tsx";
 
 export const EComNavbar: React.FC = () => {
   const { role } = useRole();
   const location = useLocation();
+  const { data, isLoading, error, isError } = useGetCategory();
+  
+  const categories = data?.result
+  console.log(categories);
+  
+
+  if (isLoading) {
+    return <Skeleton.Input active={isLoading} style={{width:"100%"}} />;
+  }
+
+  if(isError) console.error("Error fetching categories:", error);
 
   const authorizedNavItems = getAuthorizedNavItems(role);
 
   // Group role-specific inventory/management items for the navbar bar
   const managementNav = authorizedNavItems.find((item) => item.key === "inventory-group");
 
-  const categoryMenuItems: MenuProps["items"] = MOCK_CATEGORIES.map((cat) => ({
-    key: cat.id,
-    label: (
-      <Link to={`/products?category=${cat.slug}`} className="font-medium">
-        {cat.name}
-      </Link>
-    ),
-    children: cat.subcategories.map((sub) => ({
-      key: sub.id,
-      label: <Link to={`/products?category=${cat.slug}&subcategory=${sub.slug}`}>{sub.name}</Link>,
-    })),
-  }));
+  const categoryMenuItems=(
+    categoriesSlug: string,
+    subcategories: [{ _id: string; name: string; slug: string }], 
+  ): MenuProps["items"] => {
+    const subcategory = subcategories?.map((s) => ({
+      key: s._id,
+      label: (
+        <Link to={`/products?category=${categoriesSlug}&subcategory=${s.slug}`} className="font-medium">
+          {s.name}
+        </Link>
+      ),
+    }));
+    return subcategory;
+  }
 
   return (
     <nav className="w-full bg-slate-900 text-white text-sm">
@@ -36,18 +48,9 @@ export const EComNavbar: React.FC = () => {
           {/* Left Category Nav & Links */}
           <div className="flex items-center space-x-6 overflow-x-auto py-1 scrollbar-none">
             {/* Category Mega/Dropdown Trigger */}
-            <Dropdown menu={{ items: categoryMenuItems }} placement="bottomLeft">
-              <button
-                type="button"
-                className="flex items-center gap-1.5 py-1 px-2.5 rounded-sm bg-slate-800 text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
-              >
-                <span>All Categories</span>
-                <AiOutlineDown size={12} />
-              </button>
-            </Dropdown>
-
+           
             {/* Quick Category Badges */}
-            {MOCK_CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <Link
                 key={cat.id}
                 to={`/products?category=${cat.slug}`}
@@ -55,16 +58,11 @@ export const EComNavbar: React.FC = () => {
                   location.search.includes(`category=${cat.slug}`) ? "text-emerald-400" : "text-slate-300"
                 }`}
               >
-                {cat.name}
+              <Dropdown menu={{items: categoryMenuItems(cat.slug, cat.subcategory)}} placement="bottomLeft">
+                  {cat.name}
+                  </Dropdown>
               </Link>
             ))}
-
-            <Link
-              to="/products"
-              className="text-slate-300 hover:text-emerald-400 whitespace-nowrap text-xs sm:text-sm"
-            >
-              All Products
-            </Link>
           </div>
 
           {/* Right Role-driven navigation shortcuts for SALES and ADMIN */}
