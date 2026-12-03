@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router";
-import { Rate, Button, message } from "antd";
+import { Button, message } from "antd";
 import { AiOutlineShoppingCart, AiOutlineCheck } from "react-icons/ai";
 import type { Product } from "../../../types/ecommerce.types.ts";
 import { useCart } from "../../../hooks/useCart.ts";
@@ -13,7 +13,7 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1560393464-5c69a73c577
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { addItem } = useCart();
-  const [imageSrc, setImageSrc] = useState(product.thumbnail || FALLBACK_IMAGE);
+  const [imageSrc, setImageSrc] = useState(product.heroImage || FALLBACK_IMAGE);
   const [justAdded, setJustAdded] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -25,13 +25,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     setJustAdded(true);
     message.success(`${product.name} added to cart`);
     setTimeout(() => setJustAdded(false), 1500);
-  };
+  };  
 
   return (
     <div className="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col h-full">
       {/* Product Image Area with Badges */}
       <Link
-        to={`/products/${product.id}`}
+        to={`/products/${product._id}`}
         className="relative block aspect-square bg-gray-50 overflow-hidden"
       >
         <img
@@ -70,7 +70,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           {/* Product Name */}
           <Link
-            to={`/products/${product.id}`}
+            to={`/products/${product._id}`}
             className="font-medium text-sm text-gray-900 group-hover:text-emerald-600 transition-colors line-clamp-2 leading-snug mb-2"
             title={product.name}
           >
@@ -78,7 +78,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </Link>
 
           {/* Rating */}
-          <div className="flex items-center gap-1.5 mb-3">
+          {/* <div className="flex items-center gap-1.5 mb-3">
             <Rate
               disabled
               allowHalf
@@ -86,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               style={{ fontSize: 13, color: "#f59e0b" }}
             />
             <span className="text-xs text-gray-400 font-medium">({product.reviewCount})</span>
-          </div>
+          </div> */}
         </div>
 
         {/* Price & Add to Cart Action */}
@@ -94,9 +94,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-base font-bold text-gray-900">
-                ${product.price.toFixed(2)}
+                ${product?.price?.toFixed(2)}
               </span>
-              {product.originalPrice && product.originalPrice > product.price && (
+              {product?.originalPrice && product?.originalPrice > product.price && (
                 <span className="text-xs text-gray-400 line-through">
                   ${product.originalPrice.toFixed(2)}
                 </span>

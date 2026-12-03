@@ -12,7 +12,6 @@ export const EComNavbar: React.FC = () => {
   const { data, isLoading, error, isError } = useGetCategory();
   
   const categories = data?.result
-  console.log(categories);
   
 
   if (isLoading) {
@@ -52,8 +51,8 @@ export const EComNavbar: React.FC = () => {
             {/* Quick Category Badges */}
             {categories.map((cat) => (
               <Link
-                key={cat.id}
-                to={`/products?category=${cat.slug}`}
+                key={cat._id}
+                to={`/products?category=${cat.slug}&categoryId=${cat._id}`}
                 className={`whitespace-nowrap hover:text-emerald-400 transition-colors font-medium text-xs sm:text-sm ${
                   location.search.includes(`category=${cat.slug}`) ? "text-emerald-400" : "text-slate-300"
                 }`}

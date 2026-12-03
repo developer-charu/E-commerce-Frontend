@@ -29,7 +29,7 @@ export interface ProductReview {
 }
 
 export interface Product {
-  id: string;
+  _id: string;
   name: string;
   brand: string;
   category: string;
@@ -50,6 +50,8 @@ export interface Product {
   reviews: ProductReview[];
   tags: string[];
   isFeatured?: boolean;
+  heroImage?: string;
+  
 }
 
 export interface ProductFilterState {
